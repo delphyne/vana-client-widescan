@@ -10,7 +10,7 @@ local FRAME = 0.25
 
 local function client()
   local c = { lines = {}, did = {}, now = 1000, mobs = {}, respond = true, me = { x = 100, z = -50 },
-    win = nil, open = false, marks = {}, map = true }
+    win = nil, open = false, marks = {}, map = true, settings = { timeout = 10 } }
   local tasks, queued, hooks, out_hooks, handlers, registered = {}, {}, {}, {}, {}, {}
   local win_handler
 
@@ -40,6 +40,7 @@ local function client()
   local env = setmetatable({
     chat = { add = function(text) c.lines[#c.lines + 1] = text end },
     clock = function() return c.now end,
+    settings = { get = function(key) return c.settings[key] end },
     commands = {
       register = function(name, fn) registered[name] = fn end,
       usage = function(name) return { "//" .. name, "//" .. name .. " stop" } end,
@@ -272,15 +273,26 @@ return {
     T.equal(c.open, false)
   end,
 
-  ["a scan the server does not answer is given up after five seconds"] = function()
+  ["a scan the server does not answer is given up after the timeout (ten seconds by default)"] = function()
     local c = zone()
     c.respond = false
     c.run("oky*")
-    c.seconds(4.5)
+    c.seconds(9.5)
     T.equal(c.take(), {})
     c.seconds(1)
-    T.equal(c.take(), { "[widescan] Wide Scan got no answer in 5 seconds." })
+    T.equal(c.take(), { "[widescan] Wide Scan got no answer in 10 seconds." })
     T.equal(c.actions(), { "scan" })
+  end,
+
+  ["the timeout is the Scan Timeout setting"] = function()
+    local c = zone()
+    c.settings.timeout = 3
+    c.respond = false
+    c.run("oky*")
+    c.seconds(2.5)
+    T.equal(c.take(), {})
+    c.seconds(1)
+    T.equal(c.take(), { "[widescan] Wide Scan got no answer in 3 seconds." })
   end,
 
   ["stop ends tracking without a scan"] = function()

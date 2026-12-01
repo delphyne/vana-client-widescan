@@ -10,7 +10,7 @@ server found in a window with a search bar. Track a mob from the list, and see t
 - **Scans first.** Every command asks the server for a Wide Scan, so the list is what is up and in your job's scan
   range right now, not the zone's whole name list.
 - **Says nothing until the scan has ended.** Then: one match is tracked with one line, several open the window, none
-  says `No matches found.` A scan the server does not answer is given up after 5 seconds with one line.
+  says `No matches found.` A scan the server does not answer is given up after 10 seconds (the **Scan Timeout** setting, 1 to 30) with one line.
 - **The window** lists each result by name and id (its index, as `0x0E7`), sorted by name. Enter, a click, or the
   controller's confirm on a row tracks it and closes the window. Under the list are the search bar and the buttons
   **Track**, **Stop** (stop tracking), **Rescan** and **Close**.

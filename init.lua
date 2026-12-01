@@ -12,8 +12,6 @@ local results = require("lib.results")
 local PREFIX = "[widescan] "
 -- The chat modes whose colours the lines take: the Windower logger's log and error colours.
 local COLOUR, ERROR = 207, 167
--- A scan the server has not answered in this long is given up (it answers nothing when it refuses).
-local TIMEOUT = 5
 local WIN, LIST, BAR, BUTTONS = "widescan", "list", "q", "do"
 local TRACK, STOP, RESCAN, CLOSE = 1, 2, 3, 4
 local ROWS_SHOWN = 12
@@ -177,13 +175,15 @@ function on_list()
   if view.open then refresh(true) end
 end
 
--- Asks for a list and waits for it. True once one has ended; false (with a line) when none did in TIMEOUT seconds.
+-- Asks for a list and waits for it. True once one has ended; false (with a line) when none did in the Scan Timeout
+-- setting's seconds (the server answers nothing when it refuses a scan).
 local function fresh_list()
   local before = ended
+  local timeout = settings.get("timeout")
   actions.scan()
-  wait_until(function() return ended ~= before end, TIMEOUT)
+  wait_until(function() return ended ~= before end, timeout)
   if ended == before then
-    warn(("Wide Scan got no answer in %d seconds."):format(TIMEOUT))
+    warn(("Wide Scan got no answer in %d seconds."):format(timeout))
     return false
   end
   return true

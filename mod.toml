@@ -1,11 +1,20 @@
 name = "Wide Scan"
-version = "0.1.0"
+version = "0.2.0"
 description = "Runs a Wide Scan and lists what it found in a window with a search bar: track a row from there, and see the row under the cursor on the Map mod's minimap."
 authors = ["Nifim", "delphyne"]
 # packets.read: the Wide Scan list comes only in the server's packets (0x0F4 and 0x0F6); nothing is changed or sent
 #   with packets.
 # actions: the scan, the tracking and stopping it, each only from a command you type or a press in the window.
 permissions = ["packets.read", "actions"]
+
+[settings.timeout]
+type = "int"
+default = 10
+min = 1
+max = 30
+step = 1
+label = "Scan Timeout"
+help = "Seconds to wait for the server to finish a Wide Scan list before giving up with an error."
 
 [commands.widescan]
 help = "Runs a Wide Scan and opens the list of what it found."
